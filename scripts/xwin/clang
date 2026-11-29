@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+case "${0##*/}" in
+  clang-cl)
+    # libwebp's MSVC headers enable SSE4.1 translation units. Clang needs an
+    # explicit flag there. Match upstream CMake: keep the rest of the binary
+    # at the baseline ISA so libwebp can dispatch safely at runtime.
+    for arg do
+      case "$arg" in
+        */libwebp-sys-*/vendor/*_sse41.c)
+          exec "$TINYSQUOSH_LLVM_BIN/clang-cl" -msse4.1 "$@"
+          ;;
+        vendor/jcphuff.c)
+          case "${PWD##*/}" in
+            # MozJPEG's MSVC branch uses _BitScanForward64. Clang requires
+            # its declaration from intrin.h even when targeting the MS CRT.
+            mozjpeg-sys-*) exec "$TINYSQUOSH_LLVM_BIN/clang-cl" -FIintrin.h "$@" ;;
+          esac
+          ;;
+      esac
+    done
+    exec "$TINYSQUOSH_LLVM_BIN/clang-cl" "$@"
+    ;;
+  *)
+    exec "$TINYSQUOSH_LLVM_BIN/clang" "$@"
+    ;;
+esac

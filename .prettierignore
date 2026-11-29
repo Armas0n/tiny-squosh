@@ -1,0 +1,12 @@
+node_modules
+dist
+target
+.local
+src-tauri/gen
+bun.lock
+Cargo.lock
+brief.md
+tests/fixtures
+playwright-report
+test-results
+docs/THIRD_PARTY_LICENSES.txt

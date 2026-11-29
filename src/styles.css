@@ -1,0 +1,7 @@
+@import url('./tokens.css');
+@import url('./styles/base.css');
+@import url('./styles/select.css');
+@import url('./styles/workspace.css');
+@import url('./styles/inspector.css');
+@import url('./styles/dialogs.css');
+@import url('./styles/responsive.css');

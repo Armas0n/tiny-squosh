@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+.env
+.env.*
+!.env.example
+*.pem
+.DS_Store
+.idea/
+playwright-report/
+.taste-skill/
+test-results/
+tests/fixtures/
+.local/
+coverage/
+src-tauri/gen/

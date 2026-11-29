@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="374" viewBox="0 0 1200 374" role="img" aria-labelledby="title desc">
+  <title id="title">TinySquosh</title>
+  <desc id="desc">Local batch image compression. A vertical slider divides the original alpine print and its full-size WebP export.</desc>
+  <defs>
+    <clipPath id="cover"><rect width="1200" height="374" rx="16"/></clipPath>
+    <clipPath id="optimized"><rect x="909" width="291" height="374"/></clipPath>
+  </defs>
+  <g clip-path="url(#cover)">
+    <rect width="1200" height="374" fill="#193e30"/>
+    <g id="wordmark" fill="#faf7e6" font-family="Helvetica Neue, Arial, sans-serif">
+      <svg x="46" y="33" width="68" height="68" viewBox="160 180 710 660" aria-hidden="true">
+        <rect x="208" y="242" width="512" height="420" rx="58" fill="none" stroke="#a5c4a2" stroke-width="36"/>
+        <rect x="300" y="344" width="512" height="420" rx="58" fill="#f4f5dc"/>
+        <path d="m337 677 139-166 98 106 75-69 126 129" fill="#547b54"/>
+        <circle cx="670" cy="449" r="45" fill="#dd9d5f"/>
+      </svg>
+      <text x="48" y="201" font-size="104" font-weight="650" letter-spacing="-6">Tiny<tspan font-family="Georgia, serif" font-style="italic" font-weight="400" letter-spacing="-6">Squosh</tspan></text>
+      <text x="54" y="270" font-size="38" letter-spacing="-1.2">Batch image compression</text>
+      <text x="55" y="315" font-size="36" fill="#c5d8bc" letter-spacing="-1">Desktop + local MCP</text>
+    </g>
+    <g id="comparison">
+      <image href="../../../public/alpine-study.jpg" x="581" width="619" height="374" preserveAspectRatio="xMidYMid slice"/>
+      <image href="alpine-study-q78.webp" x="581" width="619" height="374" preserveAspectRatio="xMidYMid slice" clip-path="url(#optimized)"/>
+      <path d="M909 0v374" fill="none" stroke="#fffbed" stroke-width="3"/>
+      <circle cx="909" cy="187" r="22" fill="#fffbed"/>
+      <path d="m904 181-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="#244c38" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#faf7e6" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500">
+        <rect x="602" y="311" width="179" height="42" rx="5" fill="#193e30"/>
+        <text x="615" y="340">JPEG · 350 KiB</text>
+        <rect x="986" y="311" width="193" height="42" rx="5" fill="#193e30"/>
+        <text x="999" y="340">WebP · 107 KiB</text>
+      </g>
+    </g>
+  </g>
+</svg>

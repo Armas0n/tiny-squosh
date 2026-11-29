@@ -1,0 +1,250 @@
+@media (max-width: 1160px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+  }
+  .file-grid {
+    grid-template-columns: 16px minmax(100px, 1fr) 72px 72px 48px 32px;
+    gap: 8px;
+  }
+  .row-actions {
+    flex-direction: column;
+  }
+  .batch-heading,
+  .table-head,
+  .image-row {
+    padding-inline: 14px;
+  }
+  .batch-heading {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1000px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inspector {
+    position: static;
+  }
+  .inspector-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .compare-viewport {
+    height: 320px;
+  }
+  .file-grid {
+    grid-template-columns: 18px minmax(100px, 1fr) 86px 86px 52px 64px;
+  }
+  .row-actions {
+    flex-direction: row;
+  }
+  .import-stage {
+    padding: 32px;
+    gap: 24px;
+  }
+}
+@media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
+  .import-stage {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 30px;
+    min-height: 0;
+  }
+  .import-copy h1 {
+    font-size: clamp(2.75rem, 9vw, 4rem);
+  }
+  .import-copy h1 em {
+    display: inline;
+  }
+  .import-symbol {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 18px;
+  }
+  .import-copy p {
+    margin-top: 14px;
+  }
+  .import-actions {
+    margin-top: 20px;
+  }
+  .print-board {
+    aspect-ratio: 2.1;
+  }
+  .print-sheet {
+    width: 64%;
+  }
+}
+@media (max-width: 740px) {
+  .file-grid {
+    grid-template-columns: 16px minmax(0, 1fr) 76px 50px 40px;
+  }
+  .column-original {
+    display: none;
+  }
+  .row-actions {
+    flex-direction: column;
+  }
+  .workspace-shell {
+    padding-block: 26px;
+  }
+  .batch-overview {
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .overview-numbers {
+    gap: 14px;
+  }
+}
+@media (max-width: 520px) {
+  .app-header {
+    flex-wrap: wrap;
+    padding: 14px 5% 0;
+    gap: 8px;
+    min-height: 0;
+  }
+  .header-actions {
+    margin-left: auto;
+    border: 0;
+    padding: 0;
+  }
+  .app-header nav {
+    width: 100%;
+    order: 1;
+    margin: 0;
+    padding-bottom: 8px;
+  }
+  .app-header nav button {
+    flex: 1;
+  }
+  .workspace-shell:has(.import-stage) {
+    padding-block: 20px;
+  }
+  .import-stage {
+    padding: 22px;
+    gap: 22px;
+  }
+  .print-board {
+    aspect-ratio: 1.72;
+  }
+  .print-sheet {
+    width: 76%;
+  }
+  .import-actions {
+    gap: 4px 14px;
+  }
+  .import-actions .button {
+    width: 100%;
+  }
+  .sample-action {
+    margin-inline: auto;
+  }
+  .import-limits {
+    gap: 4px 12px;
+    font-size: 0.8125rem;
+  }
+  .import-limits span + span {
+    padding-left: 0;
+    border: 0;
+  }
+  .app-footer {
+    padding-block: 8px;
+    gap: 0 12px;
+  }
+  .workspace-title {
+    margin-bottom: 16px;
+  }
+  .workspace-action-buttons {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .compact-import {
+    padding: 12px;
+  }
+  .batch-overview {
+    margin-bottom: 16px;
+  }
+  .total-saved {
+    padding-left: 10px;
+  }
+  .total-saved strong span {
+    margin: 0 0 0 4px;
+  }
+  .table-head,
+  .image-row {
+    padding-inline: 10px;
+  }
+  .file-grid {
+    grid-template-columns: 16px minmax(0, 1fr) minmax(38px, auto) 32px;
+    gap: 6px;
+  }
+  .column-output {
+    display: none;
+  }
+  .file-identity {
+    gap: 6px;
+  }
+  .thumb-button {
+    width: 32px;
+    height: 40px;
+  }
+  .filename {
+    font-size: 0.94rem;
+  }
+  .mobile-size {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+  .batch-footer,
+  .batch-footer > span,
+  .list-filters {
+    flex-wrap: wrap;
+  }
+  .list-filters button {
+    white-space: normal;
+  }
+  .compare-viewport {
+    height: 220px;
+  }
+  .inspector-controls {
+    display: block;
+  }
+  .settings-body {
+    padding-inline: 18px;
+  }
+  .dialog-heading {
+    padding: 20px 18px 16px;
+  }
+  .settings-actions {
+    padding: 16px 18px;
+  }
+  .settings-actions > span,
+  .connection-fields .format-tag {
+    display: none;
+  }
+  .add-folder {
+    flex-direction: column;
+  }
+  .connection-fields {
+    gap: 12px;
+  }
+  .completion-dialog,
+  .confirm-dialog {
+    padding: 24px 18px;
+  }
+  .dialog-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

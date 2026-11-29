@@ -1,0 +1,31 @@
+[package]
+name = "tinysquosh-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+default-run = "tinysquosh"
+
+[lib]
+name = "tinysquosh_desktop"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "tinysquosh"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.4", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-single-instance = "2"
+tinysquosh-core = { path = "../crates/core" }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

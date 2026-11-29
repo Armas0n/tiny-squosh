@@ -1,0 +1,40 @@
+{
+  "name": "tinysquosh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "dev:ui": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "bun run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run build && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings",
+    "test:core": "cargo test -p tinysquosh-core",
+    "test:e2e": "bun scripts/e2e.ts",
+    "test": "bun scripts/test.ts",
+    "seed": "cargo run -p tinysquosh-core --bin tinysquosh-service -- seed",
+    "tauri": "tauri",
+    "format:check": "prettier --check src scripts tests/e2e tests/unit vite.config.ts playwright.config.ts package.json tsconfig.json",
+    "format": "prettier --write src scripts tests/e2e tests/unit vite.config.ts playwright.config.ts package.json tsconfig.json",
+    "licenses": "bun scripts/licenses.ts",
+    "benchmark": "cargo run --release -p tinysquosh-core --example benchmark"
+  },
+  "dependencies": {
+    "@kobalte/core": "0.13.14",
+    "@tauri-apps/api": "2.12.4",
+    "@tauri-apps/plugin-dialog": "2.8.4",
+    "solid-js": "1.9.18"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
+    "@tauri-apps/cli": "2.12.4",
+    "@types/bun": "1.4.4",
+    "prettier": "3.9.10",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vite-plugin-solid": "2.11.15"
+  },
+  "trustedDependencies": []
+}
