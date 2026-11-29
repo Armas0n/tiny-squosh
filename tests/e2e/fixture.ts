@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -7,7 +8,7 @@ import { join, resolve } from 'node:path';
 interface LocalApp {
   url: string;
   dataDir: string;
-  restart: () => Promise<string>;
+  restart: (signal?: 'SIGKILL' | 'SIGINT') => Promise<string>;
 }
 
 export const test = base.extend<{ app: LocalApp }>({
@@ -46,18 +47,18 @@ export const test = base.extend<{ app: LocalApp }>({
         });
       });
     }
-    async function stop() {
-      if (!child || child.exitCode !== null) return;
-      await new Promise<void>((resolve) => {
-        child.once('exit', () => resolve());
-        child.kill('SIGKILL');
-      });
+    async function stop(signal: 'SIGKILL' | 'SIGINT' = 'SIGKILL') {
+      if (!child || child.exitCode !== null || child.signalCode !== null) return;
+      const exited = once(child, 'exit', { signal: AbortSignal.timeout(10_000) });
+      child.kill(signal);
+      const [code] = await exited;
+      if (signal === 'SIGINT' && process.platform !== 'win32') expect(code).toBe(0);
     }
     const app: LocalApp = {
       url: await start(),
       dataDir,
-      restart: async () => {
-        await stop();
+      restart: async (signal) => {
+        await stop(signal);
         app.url = await start();
         return app.url;
       },

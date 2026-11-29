@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { readFile, stat } from 'node:fs/promises';
 import { test, expect, fixture } from './fixture';
 
@@ -216,79 +216,109 @@ test('workspace notifications disappear automatically', async ({ page, app }) =>
   await expect(notice).toBeHidden({ timeout: 3800 });
 });
 
+async function connectAgent(request: APIRequestContext, appUrl: string) {
+  await expect(await request.get(appUrl)).toBeOK();
+  const settings = await request.post(`${appUrl}/api/rpc`, {
+    headers: { Origin: appUrl },
+    data: { method: 'settings', args: {} },
+  });
+  expect(settings.ok()).toBe(true);
+  const config = await settings.json();
+  const url = config.mcp.url;
+  const headers = {
+    Authorization: `Bearer ${config.settings.mcpToken}`,
+    Accept: 'application/json, text/event-stream',
+    'MCP-Protocol-Version': '2025-11-25',
+  };
+  let id = 0;
+  async function rpc(method: string, params: object) {
+    const response = await request.post(url, { headers, data: { jsonrpc: '2.0', id: ++id, method, params } });
+    expect(response.ok()).toBe(true);
+    const body = await response.json();
+    expect(body.error).toBeUndefined();
+    return body.result;
+  }
+  await rpc('initialize', {
+    protocolVersion: '2025-11-25',
+    capabilities: {},
+    clientInfo: { name: 'TinySquosh-e2e-agent', version: '1' },
+  });
+  return {
+    url,
+    headers,
+    async call(name: string, args: object) {
+      return (await rpc('tools/call', { name, arguments: args })).structuredContent;
+    },
+  };
+}
+
 test('agent compression appears in the interface, exports a real ZIP, and settings stop the MCP listener', async ({
   page,
   app,
   request,
 }) => {
   await page.goto(app.url);
-  const settingsResponse = await page.request.post(`${app.url}/api/rpc`, {
-    headers: { Origin: app.url },
-    data: { method: 'settings', args: {} },
-  });
-  const config = await settingsResponse.json();
-  const headers = {
-    Authorization: `Bearer ${config.settings.mcpToken}`,
-    Accept: 'application/json, text/event-stream',
-    'MCP-Protocol-Version': '2025-11-25',
-  };
-  const init = await request.post(config.mcp.url, {
-    headers,
-    data: {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'initialize',
-      params: {
-        protocolVersion: '2025-11-25',
-        capabilities: {},
-        clientInfo: { name: 'TinySquosh-e2e-agent', version: '1' },
+  const agent = await connectAgent(request, app.url);
+  const { job } = await agent.call('compress_images', {
+    idempotencyKey: 'browser-agent-intent',
+    images: [
+      {
+        name: 'agent-mountain.jpg',
+        dataBase64: (await readFile(fixture('mountain.jpg'))).toString('base64'),
       },
-    },
+    ],
   });
-  expect(init.ok()).toBe(true);
-  const result = await request.post(config.mcp.url, {
-    headers,
-    data: {
-      jsonrpc: '2.0',
-      id: 2,
-      method: 'tools/call',
-      params: {
-        name: 'compress_images',
-        arguments: {
-          idempotencyKey: 'browser-agent-intent',
-          images: [
-            {
-              name: 'agent-mountain.jpg',
-              dataBase64: (await readFile(fixture('mountain.jpg'))).toString('base64'),
-            },
-          ],
-        },
-      },
-    },
-  });
-  const body = await result.json();
-  expect(body.error).toBeUndefined();
-  const jobId = body.result.structuredContent.job.id;
   await expect(page.locator('[data-state="ready"]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'agent-mountain.jpg', exact: true })).toBeVisible();
-  const exported = await request.post(config.mcp.url, {
-    headers,
-    data: {
-      jsonrpc: '2.0',
-      id: 3,
-      method: 'tools/call',
-      params: { name: 'export_job', arguments: { jobId } },
-    },
-  });
-  const file = (await exported.json()).result.structuredContent.filePath;
-  expect((await stat(file)).size).toBeGreaterThan(100);
+  const { filePath } = await agent.call('export_job', { jobId: job.id });
+  expect((await stat(filePath)).size).toBeGreaterThan(100);
   await page.getByRole('button', { name: 'Open settings' }).click();
   await page.getByRole('switch', { name: 'Enable local MCP server' }).uncheck();
   await page.getByRole('button', { name: 'Save settings', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Agent connection off' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open settings' })).toBeFocused();
-  await expect(request.post(config.mcp.url, { headers, data: {} })).rejects.toThrow();
+  await expect(request.post(agent.url, { headers: agent.headers, data: {} })).rejects.toThrow();
+});
+
+test('an agent resumes a partial image download after restarting TinySquosh', async ({ request, app }) => {
+  const agent = await connectAgent(request, app.url);
+  const { job } = await agent.call('compress_images', {
+    idempotencyKey: 'resume-image-download',
+    images: [
+      { name: 'mountain.jpg', dataBase64: (await readFile(fixture('mountain.jpg'))).toString('base64') },
+    ],
+    settings: { format: 'webp' },
+  });
+  const completed = await agent.call('get_job', { jobId: job.id, waitMs: 30000 });
+  expect(completed.job.status).toBe('completed');
+  const selection = { jobId: job.id, imageId: job.images[0].id };
+  const before = await agent.call('export_job', selection);
+  const expected = await readFile(before.filePath);
+  const exportKey = before.export.key;
+  const first = await agent.call('read_export', { exportKey, maxBytes: 7 });
+  expect(first.nextOffset).toBe(7);
+  const chunks = [Buffer.from(first.dataBase64, 'base64')];
+
+  const reopened = await connectAgent(request, await app.restart('SIGINT'));
+  const resume = { exportKey, offset: first.nextOffset };
+  const expired = await reopened.call('read_export', resume);
+  expect(expired.error?.code).toBe('NOT_FOUND');
+  const after = await reopened.call('export_job', selection);
+  expect(after.export.key).toBe(exportKey);
+  let offset: number | null = first.nextOffset;
+  while (offset !== null) {
+    const part = await reopened.call('read_export', { exportKey, offset });
+    expect(part.offset).toBe(offset);
+    const bytes = Buffer.from(part.dataBase64, 'base64');
+    expect(bytes.length).toBeGreaterThan(0);
+    chunks.push(bytes);
+    if (part.nextOffset !== null) expect(part.nextOffset).toBe(offset + bytes.length);
+    offset = part.nextOffset;
+  }
+  expect(Buffer.concat(chunks)).toEqual(expected);
+  const eof = await reopened.call('read_export', { exportKey, offset: expected.length });
+  expect(eof).toMatchObject({ dataBase64: '', nextOffset: null, totalBytes: expected.length });
 });
 
 test('settings contain scrolling at the end of the dialog and unlock the workspace when closed', async ({

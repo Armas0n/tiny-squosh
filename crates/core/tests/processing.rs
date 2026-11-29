@@ -496,47 +496,6 @@ async fn failure_to_unlink_one_preview_still_invalidates_the_entire_selection() 
     engine.shutdown();
 }
 
-#[tokio::test]
-async fn export_download_resumes_at_the_same_offset_after_restart() {
-    let workspace = tempfile::tempdir().unwrap();
-    let engine = Engine::open(workspace.path()).unwrap();
-    let job = engine
-        .submit_bytes(
-            "resume",
-            vec![ImportFile::new("x.png", png())],
-            Default::default(),
-            "mcp",
-        )
-        .unwrap();
-    engine.start();
-    engine
-        .wait_for_job(&job.id, Duration::from_secs(10))
-        .await
-        .unwrap();
-    let ids = [job.images[0].id.clone()];
-    let before = engine.prepare_export(&ids, false).unwrap();
-    let expected = std::fs::read(&before.path).unwrap();
-    let (mut downloaded, _) = engine.read_export_chunk(&before.key, 0, 7).unwrap();
-    engine.shutdown();
-    drop(engine);
-    let engine = Engine::open(workspace.path()).unwrap();
-    assert!(engine.export_path(&before.key).is_err());
-    let after = engine.prepare_export(&ids, false).unwrap();
-    assert_eq!(after.key, before.key);
-    let (rest, size) = engine
-        .read_export_chunk(&after.key, 7, Engine::MAX_CHUNK_BYTES)
-        .unwrap();
-    downloaded.extend(rest);
-    assert_eq!(downloaded, expected);
-    assert!(
-        engine
-            .read_export_chunk(&after.key, size, 1)
-            .unwrap()
-            .0
-            .is_empty()
-    );
-}
-
 #[test]
 fn cancellation_is_not_mistaken_for_replayed_compression() {
     use tinysquosh_core::{error::AppError, model::ImageRevision};
