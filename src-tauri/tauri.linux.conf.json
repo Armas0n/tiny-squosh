@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBundleCommand": "sh scripts/linux/stage-appimage-alsa.sh"
+  },
+  "bundle": {
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/lib/libasound.so.2": "../target/appimage-libs/libasound.so.2",
+          "/usr/share/doc/alsa-lib/copyright": "/usr/share/doc/libasound2-dev/copyright",
+          "/usr/share/doc/alsa-lib/COPYING": "/usr/share/common-licenses/LGPL-2.1"
+        }
+      }
+    }
+  }
+}

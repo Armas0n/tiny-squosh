@@ -11,7 +11,7 @@ Native platform setup follows the
 - Windows: Visual Studio C++ Build Tools, Windows SDK and WebView2; install CMake
   and NASM and put NASM on PATH (`choco install nasm --yes`).
 - Debian/Ubuntu: `build-essential cmake nasm pkg-config libwebkit2gtk-4.1-dev
-  libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev libdbus-1-dev patchelf`.
+  libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev libdbus-1-dev patchelf`. Building the AppImage also requires `libasound2-dev`.
 
 From the repository root, follow [Run locally](../README.md#run-locally). The installed desktop app bundles the frontend and native codecs.
 

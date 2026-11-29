@@ -8,6 +8,8 @@ TinyPNG.
 - MozJPEG / libjpeg-turbo: IJG, BSD and zlib-style notices from `mozjpeg-sys`.
 - libwebp: BSD-3-Clause and its additional patent grant.
 - OxiPNG: MIT; libdeflate has its own permissive license.
+- The Linux AppImage includes the ALSA shared library (LGPL-2.1-or-later).
+  Its copyright notice and license are in `usr/share/doc/alsa-lib/` inside the image.
 - Tauri and Rust ecosystem dependencies retain their declared licenses.
 - SolidJS and Seroval: MIT; Tauri's frontend API and dialog plugin retain their
   Apache-2.0 / MIT notices.
