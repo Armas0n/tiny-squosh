@@ -28,11 +28,33 @@ Remember the Squoosh web app? TinySquosh uses some of the **same compression too
 
 ## MCP integration
 
-The desktop app hosts a local Model Context Protocol (MCP) server. Keep TinySquosh open, then go to **Settings → Local MCP server**. Copy the endpoint and private token to a client that supports Streamable HTTP. Set the `Authorization` header to `Bearer YOUR_LOCAL_TOKEN`.
+Keep TinySquosh open and run your MCP client on the same computer. In **Settings → Local MCP server**, copy the private token and check the endpoint. The examples use the default `http://127.0.0.1:47832/mcp` (Streamable HTTP). If you changed the port, use the URL shown in Settings.
 
-Grant an image folder in Settings to let your agent submit file paths. You can also submit images inline. A fresh workspace has no folder grants.
+To let an agent import files by path, grant their folder in Settings. Inline image submissions also work without a folder grant.
 
-**Connecting Codex on macOS** — copy the token from Settings, then run these commands in Bash or Zsh. Use the endpoint shown in Settings if you changed the port.
+<details>
+<summary><strong>Claude Code</strong></summary>
+
+Add the `tinysquosh` entry to `.mcp.json` in your project root. Set `TINYSQUOSH_MCP_TOKEN` to the copied token in the shell where you start `claude`. Open `/mcp` to check the connection. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp)
+
+```json
+{
+  "mcpServers": {
+    "tinysquosh": {
+      "type": "http",
+      "url": "http://127.0.0.1:47832/mcp",
+      "headers": { "Authorization": "Bearer ${TINYSQUOSH_MCP_TOKEN}" }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Codex CLI</strong></summary>
+
+Copy the token from Settings. On macOS, run the following in Bash or Zsh. On other platforms, set the same environment variable to your token before running `codex mcp add`.
 
 ```sh
 export TINYSQUOSH_MCP_TOKEN="$(pbpaste)"
@@ -40,6 +62,44 @@ codex mcp add tinysquosh --url http://127.0.0.1:47832/mcp \
   --bearer-token-env-var TINYSQUOSH_MCP_TOKEN
 codex
 ```
+
+</details>
+
+<details>
+<summary><strong>Cursor</strong></summary>
+
+Add the entry to `~/.cursor/mcp.json` for all your projects, or to `.cursor/mcp.json` in one project. Set `TINYSQUOSH_MCP_TOKEN` in Cursor’s environment, then restart Cursor so it picks up the value. [Cursor MCP guide](https://cursor.com/docs/mcp)
+
+```json
+{
+  "mcpServers": {
+    "tinysquosh": {
+      "url": "http://127.0.0.1:47832/mcp",
+      "headers": { "Authorization": "Bearer ${env:TINYSQUOSH_MCP_TOKEN}" }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Google Antigravity</strong></summary>
+
+In the IDE’s agent panel, open **… → MCP Servers → Manage MCP Servers → View raw config**. Add the entry to your personal `mcp_config.json` and replace `YOUR_LOCAL_TOKEN` with the token from TinySquosh. Keep this file outside version control. [Google Antigravity MCP guide](https://antigravity.google/docs/mcp)
+
+```json
+{
+  "mcpServers": {
+    "tinysquosh": {
+      "serverUrl": "http://127.0.0.1:47832/mcp",
+      "headers": { "Authorization": "Bearer YOUR_LOCAL_TOKEN" }
+    }
+  }
+}
+```
+
+</details>
 
 Give your agent the paths to two images in the approved folder and try this prompt.
 
