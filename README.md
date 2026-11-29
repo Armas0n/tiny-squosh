@@ -4,7 +4,7 @@ Drop JPEG, PNG or WebP files into TinySquosh, or send them from a coding agent t
 
 The alpine print above goes from **350 KiB JPEG to 107 KiB WebP** at quality 78. Both images are 1200 × 800.
 
-[Run locally](#run-locally) · [Connect an agent](#mcp-integration) · [Tool reference](docs/mcp.md)
+[Download for macOS, Windows or Linux](https://github.com/Armas0n/tiny-squosh/releases/latest) · [Run locally](#run-locally) · [Connect an agent](#mcp-integration) · [Tool reference](docs/mcp.md)
 
 ## Run locally
 

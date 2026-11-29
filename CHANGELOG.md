@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-11-29
+
+First public desktop release for macOS, Windows and Linux.
 
 - Redesigned the import screen and batch workspace. Click a file row to inspect
   it and drag the comparison slider all the way to either edge.
